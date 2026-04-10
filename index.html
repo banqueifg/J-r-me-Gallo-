@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>IFG (International Finance Groupe) — Compte</title>
+<style>
+  :root{
+    --bg1:#e6f2ff;
+    --bg2:#f7fbff;
+    --accent:#1d7ed1;
+    --accent-2:#0b8f6e;
+    --muted:#6b7280;
+  }
+  *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;}
+  body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .card{width:380px;background:white;border-radius:14px;box-shadow:0 10px 30px rgba(20,40,80,0.08);overflow:hidden;border:1px solid rgba(20,40,80,0.04)}
+  .header{padding:20px 22px;background:linear-gradient(90deg,#f0f8ff,#eef9f2);display:flex;gap:12px;align-items:center}
+  .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#0b7cd6,#0bb37c);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;box-shadow:0 4px 12px rgba(11,124,214,0.18)}
+  .bank{font-size:15px;font-weight:700;color:var(--accent);line-height:1}
+  .bank small{display:block;font-weight:600;color:#064d86}
+  .email{font-size:12px;color:var(--muted);margin-top:6px}
+  .balance-row{padding:18px 22px;border-bottom:1px dashed rgba(20,40,80,0.06);display:flex;align-items:center;justify-content:space-between}
+  .balance-label{font-size:13px;color:var(--muted)}
+  .balance{font-size:26px;font-weight:800;color:#042b57}
+  .content{padding:18px 22px}
+  label{display:block;font-weight:700;margin-bottom:8px;color:#0b3d61}
+  .note{font-weight:600;color:var(--muted);font-size:13px;margin-bottom:12px}
+  select,input,textarea{width:100%;padding:12px 14px;border:1px solid rgba(10,20,40,0.06);border-radius:10px;font-size:14px;outline:none}
+  select:focus,input:focus,textarea:focus{box-shadow:0 6px 18px rgba(11,124,214,0.08);border-color:rgba(11,124,214,0.18)}
+  .row{margin-bottom:12px}
+  .actions{display:flex;gap:12px;align-items:center;margin-top:12px}
+  .btn{flex:1;padding:12px 14px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+  .btn-primary{background:linear-gradient(90deg,var(--accent),#0a6cb7);color:white;box-shadow:0 8px 20px rgba(13,83,175,0.12)}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px solid rgba(10,20,40,0.04)}
+  .history{background:#fbfdff;border-radius:10px;padding:12px;margin-top:14px;border:1px solid rgba(10,20,40,0.03)}
+  .history h4{margin:0 0 8px 0;font-size:13px;color:#0b3d61}
+  .tx{display:flex;justify-content:space-between;padding:10px;border-radius:8px;align-items:center;margin-bottom:8px;background:linear-gradient(180deg,rgba(10,20,40,0.01),transparent)}
+  .tx:last-child{margin-bottom:0}
+  .tx .left{font-size:13px}
+  .tx .right{font-weight:700}
+  .success{color:var(--accent-2);font-weight:800}
+  .danger{color:#d0383a;font-weight:800}
+  .small{font-size:12px;color:var(--muted)}
+  .accent-name{color:var(--accent);font-weight:800;text-decoration:underline 2px rgba(29,126,209,0.12);padding:2px 4px;border-radius:6px}
+  .under{text-decoration:underline dotted rgba(10,20,40,0.06)}
+  .pin-modal{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:flex;align-items:center;justify-content:center;padding:18px}
+  .modal-card{width:360px;background:white;padding:18px;border-radius:12px;box-shadow:0 20px 50px rgba(2,6,23,0.4);border:1px solid rgba(10,20,40,0.06)}
+  .pin-inputs{display:flex;gap:10px;justify-content:center;margin:14px 0}
+  .pin-inputs input{width:54px;height:54px;font-size:22px;text-align:center;border-radius:10px;border:1px solid rgba(10,20,40,0.08)}
+  .status{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .icon-ok{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e6fcef;color:var(--accent-2);font-weight:800}
+  .icon-no{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#ffeceb;color:#d0383a;font-weight:800}
+  footer{padding:10px 22px;background:linear-gradient(90deg,#f6fbff,#f9fff6);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+  .brand{font-weight:800;color:#064d86}
+  @media(max-width:420px){.card{width:100%}}
+
+  .pending { border-left: 4px solid #d0383a; }
+  .pending .small { color: #d0383a; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="card" id="app">
+<div class="header">
+<div class="logo" style="font-size:24px;font-weight:900;letter-spacing:1px;">IFG</div>
+<div style="flex:1">
+<div class="bank">IFG (International Finance Groupe)<br/></div>
+<div class="email small"></div>
+</div>
+<div style="text-align:right">
+<div class="small">Solde</div>
+<div class="balance" id="balance" style="font-size:20px;white-space:nowrap;">4650€</div>
+</div>
+</div>
+<div style="text-align:center;font-size:15px;font-weight:800;color:#053a6b;margin:10px 0;">Compte : 236200723618</div>
+<div class="balance-row">
+<div>
+<div class="balance-label">Titulaire du compte</div>
+<div class="accent-name" style="font-size:17px;font-weight:800;color:red;white-space:nowrap;">Jérôme Gallo</div>
+<div class="small under">Numéro de compte et PIN requis pour transfert</div>
+</div>
+</div>
+<div class="content">
+<div class="row">
+<label>Choisir le pays</label>
+<select id="country"><option value="">-- Sélectionnez un pays --</option><option value="Albanie">Albanie</option><option value="Allemagne">Allemagne</option><option value="Andorre">Andorre</option><option value="Argentine">Argentine</option><option value="Arménie">Arménie</option><option value="Autriche">Autriche</option><option value="Azerbaïdjan">Azerbaïdjan</option><option value="Belgique">Belgique</option><option value="Biélorussie">Biélorussie</option><option value="Bosnie-et-Herzégovine">Bosnie-et-Herzégovine</option><option value="Brésil">Brésil</option><option value="Bulgarie">Bulgarie</option><option value="Canada">Canada</option><option value="Chypre">Chypre</option><option value="Croatie">Croatie</option><option value="Danemark">Danemark</option><option value="Espagne">Espagne</option><option value="Estonie">Estonie</option><option value="Finlande">Finlande</option><option value="France">France</option><option value="Grèce">Grèce</option><option value="Géorgie">Géorgie</option><option value="Hongrie">Hongrie</option><option value="Irlande">Irlande</option><option value="Islande">Islande</option><option value="Italie">Italie</option><option value="Kazakhstan">Kazakhstan</option><option value="Kosovo">Kosovo</option><option value="Lettonie">Lettonie</option><option value="Liechtenstein">Liechtenstein</option><option value="Lituanie">Lituanie</option><option value="Luxembourg">Luxembourg</option><option value="Malte">Malte</option><option value="Moldavie">Moldavie</option><option value="Monténégro">Monténégro</option><option value="Norvège">Norvège</option><option value="Pays-Bas">Pays-Bas</option><option value="Pologne">Pologne</option><option value="Portugal">Portugal</option><option value="Roumanie">Roumanie</option><option value="Royaume-Uni">Royaume-Uni</option><option value="Russie">Russie</option><option value="République tchèque">République tchèque</option><option value="Serbie">Serbie</option><option value="Slovaquie">Slovaquie</option><option value="Slovénie">Slovénie</option><option value="Suisse">Suisse</option><option value="Suède">Suède</option><option value="Turquie">Turquie</option><option value="Ukraine">Ukraine</option><option value="USA">USA</option></select>
+</div>
+<div class="row">
+<label>Mode de transfert</label>
+<select id="mode">
+<option value="">-- Sélectionnez d'abord un pays --</option>
+</select>
+</div>
+<div class="row">
+<label>Numéro de compte / Identifiant destinataire <span style="color:#d0383a">*</span></label>
+<input id="account" placeholder="Ex: FR76 1234 5678 9012 3456 7890"/>
+</div>
+<div class="row">
+<label>Montant (€)</label>
+<input id="amount" min="1" placeholder="100" type="number"/>
+</div>
+<div class="row">
+<label>Motif du transfert</label>
+<input id="note" placeholder="Ex: Motif du transfert"/>
+</div>
+<div class="actions">
+<button class="btn btn-primary" id="transferBtn">Transférer</button>
+<button class="btn btn-ghost" id="availBtn">Solde disponible</button>
+</div>
+<div class="history" id="historyWrap">
+<h4>Historique des transferts</h4>
+<div id="history">
+<!-- transactions will appear here -->
+</div>
+<div class="small" style="margin-top:8px;color:#475569">Les transferts sont simulés localement. Les montants s'ajustent au solde affiché.</div>
+</div>
+</div>
+<footer>
+<div class="brand">IFG (International Finance Groupe)</div>
+<div class="small">Sécurité, rapidité et fiabilité</div>
+</footer>
+</div>
+<!-- PIN Modal (hidden by default) -->
+<div class="pin-modal" id="pinModal" style="display:none">
+<div class="modal-card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div>
+<div style="font-weight:800;color:#053a6b">Confirmation de transfert</div>
+<div class="small">Entrez le code PIN à 4 chiffres pour confirmer</div>
+</div>
+<div style="font-size:12px;color:var(--muted)">Compte: <span style="font-weight:800;color:var(--accent)">Jérôme Gallo</span></div>
+</div>
+<div style="margin-top:12px">
+<div class="small">Montant</div>
+<div id="modalAmount" style="font-weight:800;font-size:18px;margin-top:6px"></div>
+<div class="small" style="margin-top:6px">Destinataire: <span id="modalAccount" style="font-weight:700"></span></div>
+<div class="small" style="margin-top:6px">Mode: <span id="modalMode" style="font-weight:700"></span></div>
+</div>
+<div style="margin-top:10px">
+<div class="small">Code PIN</div>
+<div class="pin-inputs">
+<input class="pin-digit" maxlength="1"/>
+<input class="pin-digit" maxlength="1"/>
+<input class="pin-digit" maxlength="1"/>
+<input class="pin-digit" maxlength="1"/>
+</div>
+<div class="status" id="pinStatus" style="display:none">
+<div id="pinIcon"></div>
+<div id="pinMsg" style="font-weight:700"></div>
+</div>
+<div style="display:flex;gap:8px;margin-top:12px">
+<button class="btn btn-primary" id="confirmPin">Confirmer</button>
+<button class="btn btn-ghost" id="cancelPin">Annuler</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+  const BALANCE_EL = document.getElementById('balance');
+  let balance = 4650.00;
+  const historyEl = document.getElementById('history');
+  const TRANSFER_PIN = '4612'; // secret fixed code as requested (do not change)
+  const transferBtn = document.getElementById('transferBtn');
+  const pinModal = document.getElementById('pinModal');
+  const modalAmount = document.getElementById('modalAmount');
+  const modalAccount = document.getElementById('modalAccount');
+  const modalMode = document.getElementById('modalMode');
+  const pinStatus = document.getElementById('pinStatus');
+  const pinIcon = document.getElementById('pinIcon');
+  const pinMsg = document.getElementById('pinMsg');
+
+  function formatMoney(v){ return v.toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
+  function renderBalance(){
+    BALANCE_EL.textContent = formatMoney(balance);
+  }
+  
+  function addHistory(entry){
+    const div = document.createElement('div');
+    const isPending = (entry.note && entry.note.indexOf('En attente') !== -1);
+    div.className = 'tx' + (isPending ? ' pending' : '');
+    const noteText = entry.note;
+    div.innerHTML =
+      '<div class="left">' +
+        '<div style="font-weight:700">' + entry.mode + ' → <span style="color:#0b6fb6">' + entry.to + '</span></div>' +
+        '<div class="small">' + noteText + ' • ' + entry.when + ' • ' + entry.datetime + '</div>' +
+      '</div>' +
+      '<div class="right">' + entry.amount + '</div>';
+    historyEl.insertBefore(div, historyEl.firstChild);
+  }
+
+
+// Prepopulate history with one sample
+  transferBtn.addEventListener('click', ()=> {
+    const mode = document.getElementById('mode').value;
+    const account = document.getElementById('account').value.trim();
+    const amountRaw = document.getElementById('amount').value;
+    const amount = parseFloat(amountRaw);
+    const note = document.getElementById('note').value || '—';
+
+    // validation: require account and valid amount
+    if(!account){
+      alert('Veuillez saisir un numéro de compte / identifiant destinataire avant de transférer.');
+      document.getElementById('account').focus();
+      return;
+    }
+    if(!amountRaw || isNaN(amount) || amount <= 0){
+      alert('Veuillez saisir un montant valide supérieur à 0.');
+      document.getElementById('amount').focus();
+      return;
+    }
+    if(amount > balance){
+      if(!confirm('Le montant dépasse le solde disponible. Voulez-vous continuer ?')) return;
+    }
+
+    // populate modal and show
+    modalAmount.textContent = formatMoney(amount);
+    modalAccount.textContent = account;
+    modalMode.textContent = mode;
+    pinStatus.style.display = 'none';
+    pinIcon.innerHTML = '';
+    pinMsg.innerHTML = '';
+    pinModal.style.display = 'flex';
+
+    // clear pin inputs
+    const pinInputs = Array.from(document.querySelectorAll('.pin-digit'));
+    pinInputs.forEach(i=>{i.value='';});
+    pinInputs[0].focus();
+
+    // store current transfer in dataset for confirmation
+    pinModal.dataset.transfer = JSON.stringify({mode,account,amount,note,when:new Date().toLocaleString()});
+  });
+
+  // PIN inputs auto-advance
+  document.addEventListener('input', (e)=>{
+    if(e.target.classList.contains('pin-digit')){
+      const next = e.target.nextElementSibling;
+      if(next && e.target.value) next.focus();
+    }
+  });
+
+  document.getElementById('cancelPin').addEventListener('click', ()=>{
+    pinModal.style.display='none';
+  });
+
+  document.getElementById('confirmPin').addEventListener('click', ()=>{
+    const pinInputs = Array.from(document.querySelectorAll('.pin-digit'));
+    const code = pinInputs.map(i=>i.value).join('');
+    // show status
+    pinStatus.style.display = 'flex';
+    if(code === TRANSFER_PIN){
+      pinIcon.innerHTML = '<div class="icon-ok">✓</div>';
+      pinMsg.textContent = 'Code valide — Transfert effectué';
+      pinMsg.style.color = 'var(--accent-2)';
+      // perform transfer
+      const data = JSON.parse(pinModal.dataset.transfer || '{}');
+      // Ne pas débiter le solde : transfert en attente (non crédité/débité).
+      addHistory({mode:data.mode, to:data.account, amount:formatMoney(data.amount), note:data.note + ' • En attente', when:data.when, datetime:new Date().toLocaleString()});
+      setTimeout(()=>{ 
+        pinModal.style.display='none'; 
+        alert("Merci d’avoir effectué le transfert de " + formatMoney(data.amount) + " vers le numéro de compte " + data.account + ".\nVeuillez patienter 72 heures avant que les fonds soient disponibles sur votre compte.");
+      }, 1000);
+    } else {
+      pinIcon.innerHTML = '<div class="icon-no">✕</div>';
+      pinMsg.textContent = 'Code invalide — Réessayez';
+      pinMsg.style.color = '#d0383a';
+      // shake inputs for effect
+      pinInputs.forEach(i=>{
+        i.style.borderColor = '#d0383a';
+      });
+      setTimeout(()=>{ pinStatus.style.display = 'none'; pinIcon.innerHTML=''; pinMsg.innerHTML=''; pinInputs.forEach(i=>i.style.borderColor=''); }, 1600);
+    }
+  });
+
+  // also allow pressing Enter in last pin to confirm
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' && pinModal.style.display === 'flex'){
+      e.preventDefault();
+      document.getElementById('confirmPin').click();
+    }
+    if(e.key === 'Escape' && pinModal.style.display === 'flex'){
+      document.getElementById('cancelPin').click();
+    }
+  });
+
+  // initial render
+  renderBalance();
+
+// --- DYNAMIC COUNTRY -> BANK MODES LOGIC (added) ---
+const BANK_MAP = {"Allemagne": [{"name":"Deutsche Bank"},{"name":"Commerzbank"},{"name":"DZ Bank"},{"name":"Helabz"},{"name":"Landesbank"},{"name":"PayPal"},{"name":"Nickel"},{"name":"N26"},{"name":"Revolut"}],"Albanie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Andorre": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Arménie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Autriche": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Azerbaïdjan": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Biélorussie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Belgique": [{"name":"SWIFT/International (Exemple IBAN)"},{"name":"BNP Paribas Fortis"},{"name":"KBC"},{"name":"Belfius"},{"name":"ING Belgique"},{"name":"N26"},{"name":"Nickel"},{"name":"Revolut"}], "Bosnie-et-Herzégovine": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Bulgarie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Chypre": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Croatie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Danemark": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Espagne": [{"name": "Banco Santander", "example": "IBAN (ex): ES91 2100 0418 4502 0005 1332"}, {"name": "BBVA", "example": "IBAN (ex): ES91 2100 0418 4502 0005 1333"}, {"name": "CaixaBank", "example": "IBAN (ex): ES91 2100 0418 4502 0005 1334"}, {"name": "Bankinter", "example": "IBAN (ex): ES91 2100 0418 4502 0005 1335"}, {"name": "Sabadell", "example": "IBAN (ex): ES91 2100 0418 4502 0005 1336"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}, {"name": "Nickel", "example": "Identifiant Nickel"}], "Estonie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Finlande": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "France": [{"name": "BNP Paribas", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "Société Générale", "example": "IBAN (ex): FR76 2345 6789 0123 4567 8901"}, {"name": "Crédit Agricole", "example": "IBAN (ex): FR76 3456 7890 1234 5678 9012"}, {"name": "La Banque Postale", "example": "IBAN (ex): FR76 4567 8901 2345 6789 0123"}, {"name": "Boursorama", "example": "IBAN (ex): FR76 5678 9012 3456 7890 1234"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}, {"name": "Nickel", "example": "Identifiant Nickel"}], "Géorgie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Grèce": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Hongrie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Islande": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Irlande": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Italie": [{"name": "UniCredit", "example": "IBAN (ex): IT60 X054 2811 1010 0000 0123 456"}, {"name": "Intesa Sanpaolo", "example": "IBAN (ex): IT60 X054 2811 1010 0000 0123 457"}, {"name": "Banco BPM", "example": "IBAN (ex): IT60 X054 2811 1010 0000 0123 458"}, {"name": "BPER Banca", "example": "IBAN (ex): IT60 X054 2811 1010 0000 0123 459"}, {"name": "Poste Italiane", "example": "IBAN (ex): IT60 X054 2811 1010 0000 0123 460"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Kazakhstan": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Kosovo": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Lettonie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Liechtenstein": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Lituanie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Luxembourg": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Malte": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Moldavie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Monaco": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Monténégro": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Norvège": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Pays-Bas": [{"name": "ING", "example": "IBAN (ex): NL91 ABNA 0417 1643 00"}, {"name": "ABN AMRO", "example": "IBAN (ex): NL91 ABNA 0417 1643 01"}, {"name": "Rabobank", "example": "IBAN (ex): NL91 ABNA 0417 1643 02"}, {"name": "Bunq", "example": "IBAN (ex): NL91 ABNA 0417 1643 03"}, {"name": "SNS Bank", "example": "IBAN (ex): NL91 ABNA 0417 1643 04"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Pologne": [{"name": "PKO BP", "example": "IBAN (ex): PL60 1020 1026 0000 0422 7020 1111"}, {"name": "mBank", "example": "IBAN (ex): PL60 1020 1026 0000 0422 7020 2222"}, {"name": "Santander Polska", "example": "IBAN (ex): PL60 1020 1026 0000 0422 7020 3333"}, {"name": "ING Bank Śląski", "example": "IBAN (ex): PL60 1020 1026 0000 0422 7020 4444"}, {"name": "Bank Pekao", "example": "IBAN (ex): PL60 1020 1026 0000 0422 7020 5555"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Portugal": [{"name":"SWIFT/International (Exemple IBAN)"},{"name":"Millennium BCP"},{"name":"Caixa Geral de Depósitos"},{"name":"Novo Banco"},{"name":"BPI"},{"name":"Nickel"},{"name":"N26"},{"name":"Revolut"}], "République tchèque": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Roumanie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Royaume-Uni": [{"name": "Barclays", "example": "Account no: 12345678 • Sort code: 12-34-56"}, {"name": "HSBC UK", "example": "Account no: 23456789 • Sort code: 23-45-67"}, {"name": "Lloyds", "example": "Account no: 34567890 • Sort code: 34-56-78"}, {"name": "Nationwide", "example": "Account no: 45678901 • Sort code: 45-67-89"}, {"name": "Monzo", "example": "Account no: 56789012 • Sort code: 56-78-90"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Russie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Saint-Marin": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Serbie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Slovaquie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Slovénie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Suède": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Suisse": [{"name": "Credit Suisse", "example": "Account no (ex): CH12 3456 7890 1234 56"}, {"name": "UBS", "example": "Account no (ex): CH12 3456 7890 1234 57"}, {"name": "Raiffeisen", "example": "Account no (ex): CH12 3456 7890 1234 58"}, {"name": "PostFinance", "example": "Account no (ex): CH12 3456 7890 1234 59"}, {"name": "Zürcher Kantonalbank", "example": "Account no (ex): CH12 3456 7890 1234 60"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Turquie": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Ukraine": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Vatican": [{"name": "SWIFT / International (Exemple IBAN)", "example": "IBAN (ex): FR76 1234 5678 9012 3456 7890"}, {"name": "HSBC International", "example": "IBAN/Account (ex): see bank"}, {"name": "TransferWise (Wise)", "example": "Email/ID: exemple@wise.com"}, {"name": "Payoneer", "example": "Identifier: payer_id_12345"}, {"name": "Local major bank (ex)", "example": "IBAN/account format local"}, {"name": "N26", "example": "IBAN/ID N26"}, {"name": "Revolut", "example": "ID Revolut / téléphone"}], "Canada": [{"name": "Royal Bank of Canada (RBC)", "example": "Transit: 00123 • Account: 1234567"}, {"name": "TD Canada Trust", "example": "Transit: 00124 • Account: 2345678"}, {"name": "Scotiabank", "example": "Transit: 00125 • Account: 3456789"}, {"name": "BMO", "example": "Transit: 00126 • Account: 4567890"}, {"name": "CIBC", "example": "Transit: 00127 • Account: 5678901"}], "USA": [{"name": "Bank of America", "example": "Routing: 021000021 • Account: 123456789"}, {"name": "Chase", "example": "Routing: 021000021 • Account: 234567890"}, {"name": "Wells Fargo", "example": "Routing: 021000021 • Account: 345678901"}, {"name": "Citibank", "example": "Routing: 021000021 • Account: 456789012"}, {"name": "US Bank", "example": "Routing: 021000021 • Account: 567890123"}], "Argentine": [{"name": "Banco Nación", "example": "CBU (ex): 1234567890123456789012"}, {"name": "Banco Galicia", "example": "CBU (ex): 2234567890123456789012"}, {"name": "BBVA Argentina", "example": "CBU (ex): 3234567890123456789012"}, {"name": "Banco Provincia", "example": "CBU (ex): 4234567890123456789012"}, {"name": "HSBC Argentina", "example": "CBU (ex): 5234567890123456789012"}], "Brésil": [{"name": "Banco do Brasil", "example": "Agência: 0001 • Conta: 123456-7"}, {"name": "Itaú", "example": "Agência: 0002 • Conta: 234567-8"}, {"name": "Bradesco", "example": "Agência: 0003 • Conta: 345678-9"}, {"name": "Caixa Econômica", "example": "Agência: 0004 • Conta: 456789-0"}, {"name": "Santander Brasil", "example": "Agência: 0005 • Conta: 567890-1"}]};
+
+function setSelectOptions(selectEl, options){
+  selectEl.innerHTML = ''; 
+  options.forEach(opt => { 
+    const o = document.createElement('option'); 
+    o.value = opt.name; o.textContent = opt.name; o.dataset.example = opt.example || ''; selectEl.appendChild(o);
+  });
+  const pay = document.createElement('option'); pay.value='PayPal'; pay.textContent='PayPal'; pay.dataset.example='Email PayPal (ex: utilisateur@exemple.com)'; selectEl.appendChild(pay);
+}
+
+const countryEl = document.getElementById('country');
+const modeEl = document.getElementById('mode');
+const accountEl = document.getElementById('account');
+
+countryEl && countryEl.addEventListener('change', (e)=>{
+  const country = e.target.value;
+  if(!country){ modeEl.innerHTML = '<option value="">-- Sélectionnez d\'abord un pays --</option>'; accountEl.placeholder = 'Ex: FR76 1234 5678 9012 3456 7890'; return; }
+  const banks = BANK_MAP[country] || BANK_MAP['France'] || [];
+  setSelectOptions(modeEl, banks);
+  if(banks && banks.length>0){ accountEl.placeholder = banks[0].example || 'Numéro de compte / identifiant'; } else { accountEl.placeholder = 'Numéro de compte / identifiant'; }
+});
+
+modeEl && modeEl.addEventListener('change', (e)=>{ const opt = e.target.selectedOptions[0]; if(opt && opt.dataset && opt.dataset.example){ accountEl.placeholder = opt.dataset.example || accountEl.placeholder; } });
+
+document.addEventListener('DOMContentLoaded', ()=>{ if(countryEl){ for(const o of countryEl.options){ if(o.value && o.value.toLowerCase().startsWith('fran')){ o.selected = true; countryEl.dispatchEvent(new Event('change')); break; } } } });
+
+})();
+</script>
+</body>
+</html>
